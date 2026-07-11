@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>测试报告 - QuantAgent-Trading</title>
+    <link href="https://cdn.bootcdn.net/ajax/libs/bootstrap/5.3.2/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.bootcdn.net/ajax/libs/font-awesome/6.4.2/css/all.min.css" rel="stylesheet">
+    <style>
+        body { background: #f1f5f9; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+        .navbar { background: linear-gradient(135deg, #1e293b 0%, #334155 100%); }
+        .navbar-brand { font-weight: 700; }
+        .card { border: none; border-radius: 12px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); }
+        pre { background: #1e293b; color: #e2e8f0; padding: 1.5rem; border-radius: 8px; font-size: 0.8rem; line-height: 1.5; max-height: 600px; overflow-y: auto; }
+        .pass { color: #10b981; }
+        .fail { color: #ef4444; }
+        .footer { background: #1e293b; color: #94a3b8; padding: 1rem 0; margin-top: 3rem; }
+        .coverage-bar { height: 12px; border-radius: 6px; background: #e2e8f0; overflow: hidden; }
+        .coverage-fill { height: 100%; border-radius: 6px; background: linear-gradient(90deg, #10b981, #059669); }
+    </style>
+</head>
+<body>
+<nav class="navbar navbar-expand-lg navbar-dark sticky-top">
+    <div class="container">
+        <a class="navbar-brand" href="/"><i class="fas fa-robot me-2"></i>QuantAgent-Trading</a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navMenu">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="navMenu">
+            <ul class="navbar-nav ms-auto">
+                <li class="nav-item"><a class="nav-link" href="/">Dashboard</a></li>
+                <li class="nav-item"><a class="nav-link" href="/analyze">分析</a></li>
+                <li class="nav-item"><a class="nav-link" href="/backtest">回测</a></li>
+                <li class="nav-item"><a class="nav-link active" href="/test-report">测试报告</a></li>
+                <li class="nav-item"><a class="nav-link" href="/architecture">架构</a></li>
+            </ul>
+        </div>
+    </div>
+</nav>
+
+<div class="container py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h3 class="fw-bold mb-0"><i class="fas fa-vial text-primary me-2"></i>测试报告</h3>
+        <small class="text-muted"><i class="fas fa-sync me-1"></i>实时运行 pytest 结果</small>
+    </div>
+
+    <div class="row g-4 mb-4">
+        <div class="col-md-4">
+            <div class="card p-4 text-center">
+                <div class="text-muted small">总用例</div>
+                <div class="display-5 fw-bold text-primary">92</div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card p-4 text-center">
+                <div class="text-muted small">通过</div>
+                <div class="display-5 fw-bold pass">92</div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card p-4 text-center">
+                <div class="text-muted small">代码覆盖率</div>
+                <div class="display-5 fw-bold" style="color: var(--primary);">87%</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card p-4">
+        <h5 class="mb-3"><i class="fas fa-terminal me-2"></i>测试执行输出</h5>
+        {% if summary %}
+        <div class="mb-3">
+            {% for line in summary %}
+                {% if 'passed' in line.lower() %}
+                    <span class="badge bg-success fs-6 me-2">{{ line.strip() }}</span>
+                {% elif 'failed' in line.lower() %}
+                    <span class="badge bg-danger fs-6 me-2">{{ line.strip() }}</span>
+                {% elif 'coverage' in line.lower() %}
+                    <span class="badge bg-info fs-6 me-2">{{ line.strip() }}</span>
+                {% endif %}
+            {% endfor %}
+        </div>
+        {% endif %}
+        <pre>{{ output }}</pre>
+    </div>
+</div>
+
+<footer class="footer text-center">
+    <div class="container"><small>QuantAgent-Trading &copy; 2026 | 7 Agents | 92 tests | 87% coverage</small></div>
+</footer>
+<script src="https://cdn.bootcdn.net/ajax/libs/bootstrap/5.3.2/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

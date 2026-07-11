@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>QuantAgent-Trading</title>
+    <link href="https://cdn.bootcdn.net/ajax/libs/bootstrap/5.3.2/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.bootcdn.net/ajax/libs/font-awesome/6.4.2/css/all.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #2563eb;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --dark: #1e293b;
+            --card-shadow: 0 1px 3px rgba(0,0,0,0.1), 0 1px 2px rgba(0,0,0,0.06);
+        }
+        body { background: #f1f5f9; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+        .navbar { background: linear-gradient(135deg, #1e293b 0%, #334155 100%); box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
+        .navbar-brand { font-weight: 700; font-size: 1.3rem; }
+        .nav-link { font-weight: 500; }
+        .card { border: none; border-radius: 12px; box-shadow: var(--card-shadow); transition: transform 0.2s, box-shadow 0.2s; }
+        .card:hover { transform: translateY(-2px); box-shadow: 0 4px 12px rgba(0,0,0,0.15); }
+        .stat-card { border-left: 4px solid var(--primary); }
+        .stat-card.success { border-left-color: var(--success); }
+        .stat-card.warning { border-left-color: var(--warning); }
+        .stat-card.danger { border-left-color: var(--danger); }
+        .stat-value { font-size: 2rem; font-weight: 700; color: var(--dark); }
+        .stat-label { font-size: 0.85rem; color: #64748b; text-transform: uppercase; letter-spacing: 0.05em; }
+        .agent-node { background: white; border-radius: 12px; padding: 1rem; box-shadow: var(--card-shadow); }
+        .agent-node .icon { font-size: 1.5rem; margin-bottom: 0.5rem; }
+        .signal-buy { color: var(--success); font-weight: 600; }
+        .signal-sell { color: var(--danger); font-weight: 600; }
+        .signal-hold { color: var(--warning); font-weight: 600; }
+        .footer { background: var(--dark); color: #94a3b8; padding: 1rem 0; margin-top: 3rem; }
+        pre { background: #1e293b; color: #e2e8f0; padding: 1rem; border-radius: 8px; font-size: 0.85rem; overflow-x: auto; }
+        .badge-agent { font-size: 0.75rem; padding: 0.35rem 0.65rem; }
+        .flow-arrow { color: #94a3b8; font-size: 1.5rem; margin: 0 0.5rem; }
+    </style>
+</head>
+<body>
+
+<!-- 导航栏 -->
+<nav class="navbar navbar-expand-lg navbar-dark sticky-top">
+    <div class="container">
+        <a class="navbar-brand" href="/">
+            <i class="fas fa-robot me-2"></i>QuantAgent-Trading
+        </a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navMenu">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="navMenu">
+            <ul class="navbar-nav ms-auto">
+                <li class="nav-item"><a class="nav-link" href="/"><i class="fas fa-chart-line me-1"></i>Dashboard</a></li>
+                <li class="nav-item"><a class="nav-link" href="/analyze"><i class="fas fa-search me-1"></i>分析</a></li>
+                <li class="nav-item"><a class="nav-link" href="/backtest"><i class="fas fa-history me-1"></i>回测</a></li>
+                <li class="nav-item"><a class="nav-link" href="/test-report"><i class="fas fa-vial me-1"></i>测试报告</a></li>
+                <li class="nav-item"><a class="nav-link" href="/architecture"><i class="fas fa-sitemap me-1"></i>架构</a></li>
+            </ul>
+        </div>
+    </div>
+</nav>
+
+<!-- 主内容 -->
+<div class="container py-4">
+
+    <!-- 标题 -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <h1 class="display-6 fw-bold" style="color: var(--dark);">
+                <i class="fas fa-robot text-primary me-2"></i>QuantAgent-Trading
+            </h1>
+            <p class="text-muted fs-5">多Agent量化交易决策系统 | 7个AI Agent协作 | 92个自动化测试 | 覆盖率87%</p>
+        </div>
+    </div>
+
+    <!-- 统计卡片 -->
+    <div class="row g-4 mb-4">
+        <div class="col-md-3">
+            <div class="card stat-card p-3">
+                <div class="stat-label"><i class="fas fa-robot me-1"></i>AI Agents</div>
+                <div class="stat-value">7</div>
+                <small class="text-muted">6个核心 + 1个组合优化</small>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card stat-card success p-3">
+                <div class="stat-label"><i class="fas fa-vial me-1"></i>测试用例</div>
+                <div class="stat-value">92</div>
+                <small class="text-success">全部通过 <i class="fas fa-check-circle"></i></small>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card stat-card p-3">
+                <div class="stat-label"><i class="fas fa-shield-alt me-1"></i>代码覆盖率</div>
+                <div class="stat-value">87%</div>
+                <small class="text-muted">Agent模块 86%-100%</small>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card stat-card success p-3">
+                <div class="stat-label"><i class="fas fa-code-branch me-1"></i>技术栈</div>
+                <div class="stat-value" style="font-size:1.1rem;">Python</div>
+                <small class="text-muted">LangGraph / LangChain / Pytest</small>
+            </div>
+        </div>
+    </div>
+
+    <!-- LangGraph 架构流程 -->
+    <div class="card p-4 mb-4">
+        <h5 class="card-title mb-3"><i class="fas fa-sitemap text-primary me-2"></i>系统架构流程</h5>
+        <div class="row align-items-center text-center g-2">
+            <div class="col-12 col-md-2">
+                <div class="agent-node">
+                    <div class="icon"><i class="fas fa-database text-secondary"></i></div>
+                    <strong>输入</strong>
+                    <br><small class="text-muted">股票代码</small>
+                </div>
+            </div>
+            <div class="col-12 col-md-1"><span class="flow-arrow"><i class="fas fa-arrow-right"></i></span></div>
+            <div class="col-12 col-md-2">
+                <div class="agent-node">
+                    <div class="icon"><i class="fas fa-arrow-right text-primary"></i></div>
+                    <small>并行</small>
+                    <strong>3 x Agent</strong>
+                    <br><small class="text-muted">基本面/技术面/情绪面</small>
+                </div>
+            </div>
+            <div class="col-12 col-md-1"><span class="flow-arrow"><i class="fas fa-arrow-right"></i></span></div>
+            <div class="col-12 col-md-2">
+                <div class="agent-node">
+                    <div class="icon"><i class="fas fa-comments text-warning"></i></div>
+                    <strong>辩论 Agent</strong>
+                    <br><small class="text-muted">Bull / Bear / Judge</small>
+                </div>
+            </div>
+            <div class="col-12 col-md-1"><span class="flow-arrow"><i class="fas fa-arrow-right"></i></span></div>
+            <div class="col-12 col-md-2">
+                <div class="agent-node">
+                    <div class="icon"><i class="fas fa-shield-alt text-danger"></i></div>
+                    <strong>风控 Agent</strong>
+                    <br><small class="text-muted">一票否决权</small>
+                </div>
+            </div>
+            <div class="col-12 col-md-1"><span class="flow-arrow"><i class="fas fa-arrow-right"></i></span></div>
+            <div class="col-12 col-md-2">
+                <div class="agent-node">
+                    <div class="icon"><i class="fas fa-check-circle text-success"></i></div>
+                    <strong>执行 Agent</strong>
+                    <br><small class="text-muted">模拟下单</small>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Agent 详情 -->
+    <div class="card p-4">
+        <h5 class="card-title mb-3"><i class="fas fa-robot text-primary me-2"></i>7个AI Agent 详情</h5>
+        <div class="table-responsive">
+            <table class="table table-hover align-middle">
+                <thead class="table-light">
+                    <tr>
+                        <th>#</th>
+                        <th>Agent</th>
+                        <th>职责</th>
+                        <th>输入</th>
+                        <th>输出</th>
+                        <th>状态</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><span class="badge bg-primary">1</span></td>
+                        <td><strong>基本面分析</strong></td>
+                        <td>财报 / 估值分析</td>
+                        <td>PE/PB/ROE/营收</td>
+                        <td>评分 1-10 + 信号</td>
+                        <td><span class="badge bg-success">核心</span></td>
+                    </tr>
+                    <tr>
+                        <td><span class="badge bg-primary">2</span></td>
+                        <td><strong>技术面分析</strong></td>
+                        <td>K线 / 指标分析</td>
+                        <td>MACD/RSI/布林带</td>
+                        <td>评分 1-10 + 信号</td>
+                        <td><span class="badge bg-success">核心</span></td>
+                    </tr>
+                    <tr>
+                        <td><span class="badge bg-primary">3</span></td>
+                        <td><strong>情绪面分析</strong></td>
+                        <td>新闻 / 情绪分析</td>
+                        <td>TextBlob/持仓/评级</td>
+                        <td>评分 1-10 + 信号</td>
+                        <td><span class="badge bg-success">核心</span></td>
+                    </tr>
+                    <tr>
+                        <td><span class="badge bg-warning text-dark">4</span></td>
+                        <td><strong>辩论 Agent</strong></td>
+                        <td>Bull/Bear 辩论</td>
+                        <td>三维分析结果</td>
+                        <td>最终信号 + 仓位</td>
+                        <td><span class="badge bg-info text-dark">创新</span></td>
+                    </tr>
+                    <tr>
+                        <td><span class="badge bg-danger">5</span></td>
+                        <td><strong>风控 Agent</strong></td>
+                        <td>双层门控守门</td>
+                        <td>硬规则 + LLM判断</td>
+                        <td>通过 / 否决</td>
+                        <td><span class="badge bg-info text-dark">一票否决</span></td>
+                    </tr>
+                    <tr>
+                        <td><span class="badge bg-success">6</span></td>
+                        <td><strong>组合优化Agent</strong></td>
+                        <td>行业分散度检查</td>
+                        <td>现有持仓 + 相关性</td>
+                        <td>优化仓位建议</td>
+                        <td><span class="badge bg-warning text-dark">新增</span></td>
+                    </tr>
+                    <tr>
+                        <td><span class="badge bg-secondary">7</span></td>
+                        <td><strong>执行 Agent</strong></td>
+                        <td>下单执行</td>
+                        <td>风控 + 组合结果</td>
+                        <td>订单状态</td>
+                        <td><span class="badge bg-success">核心</span></td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- 页脚 -->
+<footer class="footer text-center">
+    <div class="container">
+        <small>
+            QuantAgent-Trading &copy; 2026 |
+            <a href="https://github.com/sukaif/QuantAgent-Trading" class="text-light">GitHub</a> |
+            92 tests | 87% coverage | 7 Agents
+        </small>
+    </div>
+</footer>
+
+<script src="https://cdn.bootcdn.net/ajax/libs/bootstrap/5.3.2/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

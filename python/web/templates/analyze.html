@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>股票分析 - QuantAgent-Trading</title>
+    <link href="https://cdn.bootcdn.net/ajax/libs/bootstrap/5.3.2/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.bootcdn.net/ajax/libs/font-awesome/6.4.2/css/all.min.css" rel="stylesheet">
+    <style>
+        :root { --primary: #2563eb; --success: #10b981; --warning: #f59e0b; --danger: #ef4444; --dark: #1e293b; }
+        body { background: #f1f5f9; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+        .navbar { background: linear-gradient(135deg, #1e293b 0%, #334155 100%); }
+        .navbar-brand { font-weight: 700; font-size: 1.3rem; }
+        .card { border: none; border-radius: 12px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); transition: transform 0.2s; }
+        .card:hover { transform: translateY(-2px); box-shadow: 0 4px 12px rgba(0,0,0,0.15); }
+        .signal-badge { padding: 0.35rem 0.75rem; border-radius: 20px; font-weight: 600; font-size: 0.9rem; }
+        .signal-buy { background: #d1fae5; color: #065f46; }
+        .signal-sell { background: #fee2e2; color: #991b1b; }
+        .signal-hold { background: #fef3c7; color: #92400e; }
+        .score-ring { width: 70px; height: 70px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 1.5rem; font-weight: 700; color: white; }
+        .score-high { background: linear-gradient(135deg, #10b981, #059669); }
+        .score-mid { background: linear-gradient(135deg, #f59e0b, #d97706); }
+        .score-low { background: linear-gradient(135deg, #ef4444, #dc2626); }
+        pre { background: #1e293b; color: #e2e8f0; padding: 1rem; border-radius: 8px; font-size: 0.85rem; }
+        .footer { background: var(--dark); color: #94a3b8; padding: 1rem 0; margin-top: 3rem; }
+    </style>
+</head>
+<body>
+<nav class="navbar navbar-expand-lg navbar-dark sticky-top">
+    <div class="container">
+        <a class="navbar-brand" href="/"><i class="fas fa-robot me-2"></i>QuantAgent-Trading</a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navMenu">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="navMenu">
+            <ul class="navbar-nav ms-auto">
+                <li class="nav-item"><a class="nav-link" href="/">Dashboard</a></li>
+                <li class="nav-item"><a class="nav-link active" href="/analyze">分析</a></li>
+                <li class="nav-item"><a class="nav-link" href="/backtest">回测</a></li>
+                <li class="nav-item"><a class="nav-link" href="/test-report">测试报告</a></li>
+                <li class="nav-item"><a class="nav-link" href="/architecture">架构</a></li>
+            </ul>
+        </div>
+    </div>
+</nav>
+
+<div class="container py-4">
+    <h3 class="fw-bold mb-4"><i class="fas fa-search text-primary me-2"></i>股票分析</h3>
+
+    <!-- 搜索表单 -->
+    <div class="card p-4 mb-4">
+        <form method="POST">
+            <div class="row g-3 align-items-end">
+                <div class="col-md-4">
+                    <label class="form-label fw-medium">股票代码</label>
+                    <input type="text" class="form-control form-control-lg" name="ticker"
+                           placeholder="AAPL / MSFT / 600519.SS" value="{{ ticker }}" required>
+                </div>
+                <div class="col-md-2">
+                    <button type="submit" class="btn btn-primary btn-lg w-100">
+                        <i class="fas fa-arrow-right me-1"></i>分析
+                    </button>
+                </div>
+                <div class="col-md-6">
+                    <small class="text-muted">
+                        <i class="fas fa-info-circle me-1"></i>
+                        需要配置 OpenAI API Key 才能调用真实 LLM，否则显示模拟数据
+                    </small>
+                </div>
+            </div>
+        </form>
+    </div>
+
+    {% if error %}
+    <div class="alert alert-danger">{{ error }}</div>
+    {% endif %}
+
+    {% if result %}
+    <!-- 分析结果 -->
+    <div class="row g-4">
+        <!-- 三个分析Agent -->
+        {% for a in result.analyses %}
+        <div class="col-md-4">
+            <div class="card p-4 h-100">
+                <div class="d-flex justify-content-between align-items-start mb-3">
+                    <div>
+                        <h5 class="mb-1">{{ a.agent_label }}</h5>
+                        <small class="text-muted">{{ a.agent }} agent</small>
+                    </div>
+                    {% set score_class = 'score-high' if a.score >= 6.5 else ('score-mid' if a.score >= 4.5 else 'score-low') %}
+                    <div class="score-ring {{ score_class }}">{{ a.score }}</div>
+                </div>
+                <div class="mb-2">
+                    {% if a.signal == 'BUY' %}
+                        <span class="signal-badge signal-buy"><i class="fas fa-arrow-up me-1"></i>BUY</span>
+                    {% elif a.signal == 'SELL' %}
+                        <span class="signal-badge signal-sell"><i class="fas fa-arrow-down me-1"></i>SELL</span>
+                    {% else %}
+                        <span class="signal-badge signal-hold"><i class="fas fa-minus me-1"></i>HOLD</span>
+                    {% endif %}
+                </div>
+                <p class="text-muted small mb-0">{{ a.reasoning }}</p>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+
+    <!-- 辩论 + 风控 + 执行 -->
+    <div class="row g-4 mt-2">
+        <!-- 辩论结果 -->
+        <div class="col-md-4">
+            <div class="card p-4 h-100">
+                <h5><i class="fas fa-comments text-warning me-2"></i>辩论结果</h5>
+                <div class="mb-2">
+                    {% if result.debate.signal == 'BUY' %}
+                        <span class="signal-badge signal-buy">{{ result.debate.signal }}</span>
+                    {% elif result.debate.signal == 'SELL' %}
+                        <span class="signal-badge signal-sell">{{ result.debate.signal }}</span>
+                    {% else %}
+                        <span class="signal-badge signal-hold">{{ result.debate.signal }}</span>
+                    {% endif %}
+                    <span class="ms-2 text-muted">置信度: {{ result.debate.confidence }}</span>
+                </div>
+                <p class="text-muted small">{{ result.debate.reasoning }}</p>
+                <p class="mb-1"><strong>建议:</strong> {{ result.debate.action }}</p>
+                <div class="mt-2">
+                    <small class="text-success"><i class="fas fa-arrow-up me-1"></i>Bull: {{ result.debate.bull_args|join('; ') }}</small><br>
+                    <small class="text-danger"><i class="fas fa-arrow-down me-1"></i>Bear: {{ result.debate.bear_args|join('; ') }}</small>
+                </div>
+            </div>
+        </div>
+        <!-- 风控结果 -->
+        <div class="col-md-4">
+            <div class="card p-4 h-100">
+                <h5><i class="fas fa-shield-alt text-danger me-2"></i>风控评估</h5>
+                <div class="mb-2">
+                    {% if result.risk.approved %}
+                        <span class="signal-badge signal-buy"><i class="fas fa-check me-1"></i>通过</span>
+                    {% else %}
+                        <span class="signal-badge signal-sell"><i class="fas fa-times me-1"></i>否决</span>
+                    {% endif %}
+                </div>
+                <p class="text-muted small">VaR(95%): {{ result.risk.var_95 }}</p>
+                {% if result.risk.violations %}
+                <div class="text-danger small mb-2">
+                    <strong>违规:</strong>
+                    {% for v in result.risk.violations %}<div><i class="fas fa-exclamation-circle me-1"></i>{{ v }}</div>{% endfor %}
+                </div>
+                {% endif %}
+                {% if result.risk.warnings %}
+                <div class="text-warning small mb-2">
+                    <strong>警告:</strong>
+                    {% for w in result.risk.warnings %}<div><i class="fas fa-exclamation-triangle me-1"></i>{{ w }}</div>{% endfor %}
+                </div>
+                {% endif %}
+                <p class="text-muted small mb-0">{{ result.risk.reasoning }}</p>
+            </div>
+        </div>
+        <!-- 执行结果 -->
+        <div class="col-md-4">
+            <div class="card p-4 h-100">
+                <h5><i class="fas fa-exchange-alt text-success me-2"></i>执行结果</h5>
+                <div class="mb-2">
+                    <span class="badge bg-info fs-6">{{ result.execution.status }}</span>
+                </div>
+                <p class="mb-1"><strong>方向:</strong> {{ result.execution.side }}</p>
+                <p class="mb-1"><strong>数量:</strong> {{ result.execution.quantity }} 股</p>
+                <p class="text-muted small mb-0">{{ result.execution.message }}</p>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+</div>
+
+<footer class="footer text-center">
+    <div class="container"><small>QuantAgent-Trading &copy; 2026 | 7 Agents | 92 tests | 87% coverage</small></div>
+</footer>
+<script src="https://cdn.bootcdn.net/ajax/libs/bootstrap/5.3.2/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

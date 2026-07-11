@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>系统架构 - QuantAgent-Trading</title>
+    <link href="https://cdn.bootcdn.net/ajax/libs/bootstrap/5.3.2/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.bootcdn.net/ajax/libs/font-awesome/6.4.2/css/all.min.css" rel="stylesheet">
+    <style>
+        body { background: #f1f5f9; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+        .navbar { background: linear-gradient(135deg, #1e293b 0%, #334155 100%); }
+        .navbar-brand { font-weight: 700; }
+        .card { border: none; border-radius: 12px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); }
+        .footer { background: #1e293b; color: #94a3b8; padding: 1rem 0; margin-top: 3rem; }
+        .arch-box { padding: 1.5rem; border-radius: 12px; color: white; text-align: center; }
+        .arch-box h5 { margin-bottom: 0.5rem; font-weight: 700; }
+        .arch-box small { opacity: 0.85; }
+        .arch-arrow { text-align: center; color: #94a3b8; font-size: 1.5rem; padding: 0.5rem 0; }
+        .agent-card { border-left: 4px solid; transition: transform 0.2s; }
+        .agent-card:hover { transform: translateX(4px); }
+    </style>
+</head>
+<body>
+<nav class="navbar navbar-expand-lg navbar-dark sticky-top">
+    <div class="container">
+        <a class="navbar-brand" href="/"><i class="fas fa-robot me-2"></i>QuantAgent-Trading</a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navMenu">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="navMenu">
+            <ul class="navbar-nav ms-auto">
+                <li class="nav-item"><a class="nav-link" href="/">Dashboard</a></li>
+                <li class="nav-item"><a class="nav-link" href="/analyze">分析</a></li>
+                <li class="nav-item"><a class="nav-link" href="/backtest">回测</a></li>
+                <li class="nav-item"><a class="nav-link" href="/test-report">测试报告</a></li>
+                <li class="nav-item"><a class="nav-link active" href="/architecture">架构</a></li>
+            </ul>
+        </div>
+    </div>
+</nav>
+
+<div class="container py-4">
+    <h3 class="fw-bold mb-4"><i class="fas fa-sitemap text-primary me-2"></i>系统架构</h3>
+
+    <!-- 流程图 -->
+    <div class="card p-4 mb-4">
+        <h5 class="mb-3">LangGraph 编排流程</h5>
+        <div class="row align-items-center">
+            <div class="col-12 text-center mb-3">
+                <div class="arch-box" style="background: linear-gradient(135deg, #6366f1, #4f46e5); max-width: 200px; margin: 0 auto;">
+                    <h5>输入</h5>
+                    <small>股票代码 AAPL</small>
+                </div>
+            </div>
+        </div>
+
+        <div class="arch-arrow"><i class="fas fa-arrow-down"></i></div>
+
+        <!-- Fan-out 并行 -->
+        <div class="row g-3">
+            <div class="col-md-4">
+                <div class="arch-box" style="background: linear-gradient(135deg, #3b82f6, #2563eb);">
+                    <h5>基本面 Agent</h5>
+                    <small>PE/PB/ROE/营收增长</small>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="arch-box" style="background: linear-gradient(135deg, #10b981, #059669);">
+                    <h5>技术面 Agent</h5>
+                    <small>MACD/RSI/布林带/均线</small>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="arch-box" style="background: linear-gradient(135deg, #f59e0b, #d97706);">
+                    <h5>情绪面 Agent</h5>
+                    <small>新闻NLP/机构持仓/评级</small>
+                </div>
+            </div>
+        </div>
+
+        <div class="text-center mt-2"><small class="text-muted">Fan-out 并行执行</small></div>
+        <div class="arch-arrow"><i class="fas fa-arrow-down"></i></div>
+
+        <!-- Fan-in -->
+        <div class="row justify-content-center">
+            <div class="col-md-6">
+                <div class="arch-box" style="background: linear-gradient(135deg, #8b5cf6, #7c3aed);">
+                    <h5><i class="fas fa-comments me-2"></i>辩论 Agent</h5>
+                    <small>Bull 看多 &#8594; Bear 看空 &#8594; Judge 裁决 (2轮辩论)</small>
+                </div>
+            </div>
+        </div>
+
+        <div class="text-center mt-2"><small class="text-muted">Fan-in 汇聚</small></div>
+        <div class="arch-arrow"><i class="fas fa-arrow-down"></i></div>
+
+        <div class="row justify-content-center">
+            <div class="col-md-6">
+                <div class="arch-box" style="background: linear-gradient(135deg, #ef4444, #dc2626);">
+                    <h5><i class="fas fa-shield-alt me-2"></i>风控 Agent</h5>
+                    <small>硬规则(仓位/回撤/VaR) + LLM软判断 = 一票否决权</small>
+                </div>
+            </div>
+        </div>
+
+        <div class="arch-arrow"><i class="fas fa-arrow-down"></i></div>
+
+        <div class="row justify-content-center">
+            <div class="col-md-6">
+                <div class="arch-box" style="background: linear-gradient(135deg, #14b8a6, #0d9488);">
+                    <h5><i class="fas fa-chart-pie me-2"></i>组合优化 Agent <span class="badge bg-warning text-dark ms-2">新增</span></h5>
+                    <small>行业分散度检查 + 相关性分析</small>
+                </div>
+            </div>
+        </div>
+
+        <div class="arch-arrow"><i class="fas fa-arrow-down"></i></div>
+
+        <div class="row justify-content-center">
+            <div class="col-md-6">
+                <div class="arch-box" style="background: linear-gradient(135deg, #64748b, #475569);">
+                    <h5><i class="fas fa-exchange-alt me-2"></i>执行 Agent</h5>
+                    <small>模拟下单 (Dry Run) / Alpaca实盘</small>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Agent 详情列表 -->
+    <div class="card p-4">
+        <h5 class="mb-3"><i class="fas fa-robot text-primary me-2"></i>7个 Agent 详情</h5>
+        <div class="row g-3">
+            <div class="col-md-6">
+                <div class="card agent-card p-3 h-100" style="border-left-color: #3b82f6;">
+                    <h6>1. 基本面分析 Agent</h6>
+                    <small class="text-muted">获取yfinance财务数据，LLM综合评分。关注PE/PB/ROE/营收增长/利润率</small>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="card agent-card p-3 h-100" style="border-left-color: #10b981;">
+                    <h6>2. 技术面分析 Agent</h6>
+                    <small class="text-muted">计算MACD/RSI/布林带/SMA等技术指标，LLM给出技术面判断</small>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="card agent-card p-3 h-100" style="border-left-color: #f59e0b;">
+                    <h6>3. 情绪面分析 Agent</h6>
+                    <small class="text-muted">TextBlob分析新闻情绪，获取机构持仓和分析师评级变化</small>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="card agent-card p-3 h-100" style="border-left-color: #8b5cf6;">
+                    <h6>4. 辩论 Agent [创新]</h6>
+                    <small class="text-muted">Bull/Bear强制对抗辩论，Judge中立裁决，避免确认偏误</small>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="card agent-card p-3 h-100" style="border-left-color: #ef4444;">
+                    <h6>5. 风控 Agent [一票否决]</h6>
+                    <small class="text-muted">双层门控：硬规则(确定性) + LLM软判断，违规直接否决</small>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="card agent-card p-3 h-100" style="border-left-color: #14b8a6;">
+                    <h6>6. 组合优化 Agent [新增]</h6>
+                    <small class="text-muted">行业分散度检查、相关性分析、组合层面再平衡建议</small>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="card agent-card p-3 h-100" style="border-left-color: #64748b;">
+                    <h6>7. 执行 Agent</h6>
+                    <small class="text-muted">计算下单量、限价单滑点控制、Dry Run模拟或Alpaca实盘</small>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="card agent-card p-3 h-100" style="border-left-color: #06b6d4;">
+                    <h6>测试框架 [个人贡献]</h6>
+                    <small class="text-muted">pytest + Mock LLM，92个测试，覆盖率87%，一键运行</small>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<footer class="footer text-center">
+    <div class="container"><small>QuantAgent-Trading &copy; 2026 | 7 Agents | 92 tests | 87% coverage</small></div>
+</footer>
+<script src="https://cdn.bootcdn.net/ajax/libs/bootstrap/5.3.2/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
